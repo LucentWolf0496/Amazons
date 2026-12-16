@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101e24">
+  <meta name="description" content="在线玩 8×8 亚马逊棋。对战 LEAF 的十个 C++ 历史版本，体验经典、魔法与限时挑战。">
+  <title>亚马逊棋 · Amazons — LEAF</title>
+  <link rel="icon" href="art/white.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="crown" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M4 14 16 22 24 7 32 22 44 14 38 35H10ZM24 22 20 26 24 30 28 26Z M11 38H37V41H11Z M24 0 27 3 24 6 21 3Z"/><circle cx="3" cy="10" r="2"/><circle cx="45" cy="10" r="2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="m2 4 10 3 10-3v15l-10 3-10-3ZM12 7v15"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+    <symbol id="rewind" viewBox="0 0 24 24"><path d="M8 4 2 10l6 6M3 10h12a6 6 0 1 1 0 12H9"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="4"/></symbol>
+    <symbol id="change" viewBox="0 0 24 24"><path d="M3 7h17l-5-5m6 15H4l5 5"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v7l4 2"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+  <header>
+    <h1><svg class="logo"><use href="#crown"/></svg>AMAZONS<span>亚马逊棋</span></h1>
+    <nav>
+      <button class="plain" id="help" aria-label="玩法说明"><svg><use href="#book"/></svg><span>玩法说明</span></button>
+      <button class="primary" id="new"><svg><use href="#plus"/></svg>新对局</button>
+    </nav>
+  </header>
+  <main>
+    <section id="frame" aria-label="8 × 8 棋盘">
+      <div id="board" role="group" aria-label="选择棋子、移动、射箭"></div>
+      <div class="coords top"></div><div class="coords bottom"></div>
+      <div class="coords left"></div><div class="coords right"></div>
+      <i></i><i></i><i></i><i></i>
+    </section>
+    <section id="status" class="panel" aria-live="polite">
+      <div class="panorama">
+        <div id="meta"></div>
+        <h2 id="title">轮到你了</h2>
+        <p id="hint">请选择一枚黑棋</p>
+        <time id="timer" hidden></time>
+      </div>
+      <ol id="steps"><li>选棋</li><li>移动</li><li>射箭</li></ol>
+      <button class="primary" id="proceed" hidden></button>
+    </section>
+    <button class="panel" id="opponent" aria-label="切换电脑难度">
+      <span class="avatar"><img id="botPiece" src="art/white.png" alt=""></span>
+      <span class="botInfo"><small id="botSide">电脑 · 白棋</small><strong id="difficulty"></strong></span>
+      <span class="swap"><svg><use href="#change"/></svg>切换难度</span>
+    </button>
+    <section class="panel" id="record">
+      <h3><svg><use id="logIcon" href="#book"/></svg><span id="logTitle">走法示例</span><small id="logCount"></small></h3>
+      <div id="guide">
+        <div class="example" aria-hidden="true">
+          <img src="art/black.png" alt=""><img src="art/block.png" alt="">
+          <svg viewBox="0 0 100 100"><path stroke="#055e51" d="M12.5 75V49m-5 5 5-5 5 5"/><circle fill="#146b5b" stroke="#fdedc6" cx="12.5" cy="37.5" r="6"/><path stroke="#9c3521" d="m21 46 31 31m0-7v7h-7"/></svg>
+        </div>
+        <div><b>移动</b><p>沿横、竖、斜线滑行</p><b>射箭</b><p>从新位置封锁一格</p></div>
+      </div>
+      <ol id="moves" tabindex="0" aria-label="双方行棋记录" hidden></ol>
+    </section>
+    <div class="actions">
+      <button id="cancel"><svg><use href="#back"/></svg>回退选点</button>
+      <button id="undo"><svg><use href="#rewind"/></svg>悔棋</button>
+      <button id="pause"><svg><use href="#bars"/></svg>暂停</button>
+    </div>
+  </main>
+  <footer><span>LEAF &nbsp; / &nbsp; AMAZONS</span><a href="https://github.com/LucentWolf0496/Amazons/releases/download/v4.0/Amazons-v4.0-gui.exe">Windows 版</a><a href="https://github.com/LucentWolf0496/Amazons" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" class="plain" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+    <form id="settings" hidden>
+      <fieldset><legend>对局模式</legend>
+        <label><input type="radio" name="mode" value="classic"><span>经典</span></label>
+        <label><input type="radio" name="mode" value="magic"><span>魔法</span></label>
+        <label><input type="radio" name="mode" value="timed"><span>限时挑战</span></label>
+      </fieldset>
+      <p id="modeInfo"></p>
+      <fieldset><legend>选择执子</legend>
+        <label><input type="radio" name="side" value="1"><span>黑棋先手</span></label>
+        <label><input type="radio" name="side" value="2"><span>白棋后手</span></label>
+        <label><input type="radio" name="side" value="0"><span>随机</span></label>
+      </fieldset>
+      <label for="version">电脑难度</label><select name="version" id="version"></select>
+      <button class="primary" type="submit">开始对局</button>
+    </form>
+    <div id="levels" hidden>
+      <p>下一手起生效，不会重开棋局。部分早期版本使用相同的策略。</p>
+      <div id="levelList"></div>
+    </div>
+    <div id="rules" hidden>
+      <h3>困住对手</h3><p>黑棋先行。先让对方的四枚棋子全部无路可走即获胜，双方都无路则和棋。</p>
+      <h3>选棋、移动、射箭</h3><p>点击自己的棋子，选择绿色落点，再点红色靶心射箭。移动和射箭都可以沿横、竖或斜线前进任意格，不得越过棋子和障碍。可以射回或穿过刚刚腾出的起点。</p>
+      <h3>撤回与悔棋</h3><p>射箭前可点「回退选点」、右键或按 Esc。电脑走完后可悔棋到上次行动前，不能连续悔棋。</p>
+      <h3>更多玩法</h3><p>在新对局中选择魔法或限时挑战。魔法在射箭后使用，十字清除和筑墙各一次。限时挑战每手 30 秒，打开菜单不暂停计时。</p>
+    </div>
+    <div id="paused" hidden><p>棋局已暂停。</p><button class="primary" id="resume">继续对局</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
