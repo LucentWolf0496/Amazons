@@ -1,0 +1,7 @@
+* text=auto
+*.cpp text eol=lf
+*.cmd text eol=crlf
+*.png binary
+# Preserve the original bytes of the archived versions, including line endings.
+/versions/*.cpp -text
+/BotZone/*.cpp -text

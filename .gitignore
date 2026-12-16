@@ -1,0 +1,7 @@
+*.exe
+*.o
+*.obj
+*.pdb
+preserved[123].txt*
+/.vscode/
+/build/
